@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  overflow-x: hidden;
+}
+
+/* Shimmer animation for skeleton loaders */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #ffffff;
+
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-work-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #ffffff;
+    --foreground: #ffffff;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 0%,
+    #e0e0e0 20%,
+    #f0f0f0 40%,
+    #f0f0f0 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+/* Fade in animation for slider */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+/* Progress bar animation */
+@keyframes progressBar {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-progressBar {
+  animation: progressBar 5s linear forwards;
+}
+
+/* Old progress animation (kept for compatibility) */
+@keyframes progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-progress {
+  animation: progress 5s linear forwards;
+}
+
+/* Glow animation for countdown */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(250, 204, 21, 0.45), 
+                0 0 12px rgba(250, 204, 21, 0.25), 
+                0 0 18px rgba(250, 204, 21, 0.12),
+                inset 0 0 6px rgba(255, 255, 255, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.55), 
+                0 0 18px rgba(250, 204, 21, 0.32), 
+                0 0 25px rgba(250, 204, 21, 0.18),
+                inset 0 0 10px rgba(255, 255, 255, 0.18);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3.2s ease-in-out infinite;
+}
+
+/* ============================================================
+   Design system utilities (teal + amber brand)
+   ============================================================ */
+
+/* Soft, layered elevation used for premium cards */
+.shadow-soft {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04),
+              0 4px 12px rgba(15, 23, 42, 0.06);
+}
+.shadow-soft-lg {
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05),
+              0 12px 28px rgba(13, 148, 136, 0.12);
+}
+
+/* Brand gradient text */
+.text-gradient-brand {
+  background: linear-gradient(90deg, #0d9488, #0f766e 55%, #d97706);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Section heading with a small brand underline */
+.brand-underline {
+  position: relative;
+  display: inline-block;
+}
+.brand-underline::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.5rem;
+  transform: translateX(-50%);
+  width: 3.5rem;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fbbf24, #0d9488);
+}
+
+/* Premium product card */
+.card-premium {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid rgba(13, 148, 136, 0.12);
+  border-radius: 1rem;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.3s ease, border-color 0.3s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.card-premium:hover {
+  transform: translateY(-4px);
+  border-color: rgba(13, 148, 136, 0.35);
+  box-shadow: 0 10px 30px rgba(13, 148, 136, 0.14);
+}
+
+/* Fade + rise on enter */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeUp {
+  animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle sheen sweep for CTAs / badges */
+@keyframes sheen {
+  0%   { transform: translateX(-120%) skewX(-20deg); }
+  60%,100% { transform: translateX(220%) skewX(-20deg); }
+}
+.sheen-on-hover { position: relative; overflow: hidden; }
+.sheen-on-hover::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; height: 100%; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.sheen-on-hover:hover::after { animation: sheen 0.9s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fadeUp,
+  .animate-fadeIn,
+  .sheen-on-hover:hover::after {
+    animation: none;
+  }
+  .card-premium:hover { transform: none; }
+}
+
+/* Optional: For better image rendering */
+.bg-cover {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Ensure slider maintains aspect ratio */
+.aspect-w-16 {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+}
+
+.aspect-w-16 > * {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
