@@ -51,7 +51,7 @@ export const sidebarRoutesByRole = {
     },
     {
       icon: MessageCircleMore,
-      label: "Website Contact",
+      label: "Settings",
       href: "/dashboard/settings",
     },
   ],

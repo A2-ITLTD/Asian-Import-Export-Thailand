@@ -78,7 +78,7 @@ const Banner = () => {
                     clipRule="evenodd"
                   ></path>
                 </svg>
-                <h1 className="text-2xl md:text-4xl font-bold text-white-800">
+                <h1 className="text-2xl md:text-4xl font-bold  text-amber-300 drop-shadow-md">
                   Welcome to Asian Import & Export
                 </h1>
               </div>
