@@ -594,7 +594,16 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
               {(editor.images || []).map((image, index) => (
                 <div key={`image-${index}`} className="rounded-2xl border border-gray-200 p-4">
                   <div className="flex flex-col gap-3 md:flex-row md:items-start">
-                    <img src={image.url || ""} alt={image.alt || `Image ${index + 1}`} className="h-28 w-28 rounded-lg border border-gray-200 object-cover" />
+                    {/* <img src={image.url || ""} alt={image.alt || `Image ${index + 1}`} className="h-28 w-28 rounded-lg border border-gray-200 object-cover" /> */}
+
+                    {image.url ? (
+  <img src={image.url} alt={image.alt || `Image ${index + 1}`}
+       className="h-28 w-28 rounded-lg border border-gray-200 object-cover" />
+) : (
+  <div className="flex h-28 w-28 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-xs text-gray-400">
+    No image
+  </div>
+)}
                     <div className="min-w-0 flex-1 space-y-2">
                       {index === 0 ? <div className="inline-flex rounded-full bg-teal-100 px-2 py-1 text-xs font-semibold text-teal-700">Main image</div> : <div className="inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700">Other image</div>}
                       <input value={image.url || ""} onChange={(event) => updateArrayField("images", index, { ...image, url: event.target.value })} placeholder="/uploads/catalog/... or a full image URL" className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
@@ -835,11 +844,20 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
                       onClick={() => selectMediaForGallery(media)}
                       className="rounded-xl border border-gray-200 p-2 text-left hover:border-teal-400 hover:bg-teal-50"
                     >
-                      <img
+                      {/* <img
                         src={media.optimizedUrl || media.url}
                         alt={media.originalFilename || media.publicId || "media"}
                         className="h-28 w-full rounded-lg object-cover"
-                      />
+                      /> */}
+                      {media.optimizedUrl || media.url ? (
+  <img
+    src={media.optimizedUrl || media.url}
+    alt={media.originalFilename || media.publicId || "media"}
+    className="h-28 w-full rounded-lg object-cover"
+  />
+) : (
+  <div className="h-28 w-full rounded-lg bg-gray-100" />
+)}
                       <p className="mt-2 truncate text-xs text-gray-700">{media.originalFilename || media.publicId}</p>
                     </button>
                   ))}
