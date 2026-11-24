@@ -183,9 +183,13 @@ export const CartProvider = ({ children }) => {
     }, 0);
   };
 
+  // const getCartItemCount = () => {
+  //   return cart.reduce((total, item) => total + item.quantity, 0);
+  // };
+
   const getCartItemCount = () => {
-    return cart.reduce((total, item) => total + item.quantity, 0);
-  };
+  return cart.length; // one entry per distinct product
+};
 
   const getCartCategories = () => {
     const categories = new Set();
