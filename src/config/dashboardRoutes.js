@@ -13,6 +13,7 @@ import {
   Images,
   Clock3,
   MessageCircleMore,
+  Truck,
 } from "lucide-react";
 
 export const normalizeRole = (role) => {
@@ -37,6 +38,13 @@ export const sidebarRoutesByRole = {
       href: "/dashboard/categories",
     },
     { icon: Package, label: "Product Management", href: "/dashboard/products" },
+
+    {
+  icon: Truck,
+  label: "Truck Tires Brand Management",
+  href: "/dashboard/truck-tires-brands",
+},
+
     {
       icon: Clock3,
       label: "Recent Purchase",
@@ -63,6 +71,11 @@ export const sidebarRoutesByRole = {
       label: "All Inquiries",
       href: "/dashboard/inquiries",
     },
+    {
+  icon: Truck,
+  label: "Truck Tires Brand Management",
+  href: "/dashboard/truck-tires-brands",
+},
     {
       icon: Shapes,
       label: "Category Management",
@@ -100,12 +113,14 @@ export const roleAllowedRoutePrefixes = {
     "/dashboard/inquiries",
     "/dashboard/blogs",
     "/dashboard/settings",
+    "/dashboard/truck-tires-brands",
   ],
   customer: [
     "/dashboard",
     "/dashboard/my-inquiries",
     "/dashboard/my-invoices",
     "/dashboard/settings",
+    
   ],
 };
 
@@ -129,6 +144,7 @@ const disallowedRootChildrenByRole = {
     "/dashboard/media",
     "/dashboard/inquiries",
     "/dashboard/blogs",
+    "/dashboard/truck-tires-brands"
   ],
 };
 
