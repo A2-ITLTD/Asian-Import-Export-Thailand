@@ -13,6 +13,17 @@ const buildAuthHeaders = async () => {
   };
 };
 
+
+const buildAuthOnlyHeaders = async () => {
+  const firebaseToken = await auth.currentUser?.getIdToken();
+  const authorizedSessionToken = getAuthorizedSession()?.token;
+  const token = firebaseToken || authorizedSessionToken;
+
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
+
 const apiRequest = async (path, options = {}) => {
   const headers = await buildAuthHeaders();
   const response = await fetch(`${config.email.backendUrl}${path}`, {
@@ -105,4 +116,34 @@ export const downloadInvoicePdf = async (invoiceId) => {
   }
 
   return response.blob();
+};
+
+
+export const uploadInvoiceImage = async (file) => {
+  if (!file) {
+    throw new Error("No file provided");
+  }
+
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const headers = await buildAuthOnlyHeaders();
+  const response = await fetch(`${config.email.backendUrl}/api/uploads/image`, {
+    method: "POST",
+    headers,
+    body: formData,
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (_error) {
+    data = {};
+  }
+
+  if (!response.ok) {
+    throw new Error(data.message || `Upload failed (${response.status})`);
+  }
+
+  return data; // { url, publicId }
 };

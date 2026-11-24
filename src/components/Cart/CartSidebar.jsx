@@ -458,17 +458,37 @@ const CartSidebar = () => {
               })()}
 
               {/* Validation Message */}
-              {!validation.canProceed && (
+              {/* {!validation.canProceed && (
                 <div className="mb-3 p-2 md:p-3 bg-yellow-50 border border-yellow-200 rounded-md">
                   <p className="text-xs md:text-sm text-yellow-800 flex items-start gap-2">
                     <span className="text-yellow-600 mt-0.5">⚠️</span>
                     <span>{validation.message}</span>
                   </p>
                 </div>
-              )}
+              )} */}
+
+
+              {!validation.canProceed && (
+  <div className="mb-3 p-2 md:p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+    {validation.failures?.length ? (
+      <ul className="text-xs md:text-sm text-yellow-800 space-y-1 list-disc pl-5">
+        {validation.failures.map((f, i) => (
+          <li key={i}>
+            <strong>{f.name}</strong>: need {f.moq} {f.unit}, have {f.quantity}.
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="text-xs md:text-sm text-yellow-800 flex items-start gap-2">
+        <span className="text-yellow-600 mt-0.5">⚠️</span>
+        <span>{validation.message}</span>
+      </p>
+    )}
+  </div>
+)}
 
               {/* WhatsApp Contact Button */}
-              {validation.showWhatsApp && (
+              {/* {validation.showWhatsApp && (
                 <button
                   onClick={() => {
                     const whatsappNumber = "14379003996";
@@ -500,7 +520,31 @@ const CartSidebar = () => {
                   <MessageCircle className="w-5 h-5" />
                   Contact via WhatsApp for Custom Order
                 </button>
-              )}
+              )} */}
+
+              {/* WhatsApp Contact Button */}
+{validation.showWhatsApp && (
+  <button
+    onClick={() => {
+      const whatsappNumber = "14379003996";
+      const lines = validation.failures?.length
+        ? validation.failures.map(
+            (f) => `- ${f.name}: ${f.quantity} ${f.unit} (min ${f.moq} ${f.unit})`
+          )
+        : [
+            `- ${validation.currentQuantity} ${validation.moqUnit} (min ${validation.categoryMOQ} ${validation.moqUnit})`,
+          ];
+      const message = encodeURIComponent(
+        `Hello, I'd like to place a custom order. Some items are below MOQ:\n${lines.join("\n")}`
+      );
+      window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
+    }}
+    className="w-full mb-3 flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-3 text-sm rounded-md hover:bg-green-600 transition-colors font-semibold shadow-md md:py-3 md:px-4 md:text-base"
+  >
+    <MessageCircle className="w-5 h-5" />
+    Contact via WhatsApp for Custom Order
+  </button>
+)}
 
               {validation.canProceed ? (
                 <Link

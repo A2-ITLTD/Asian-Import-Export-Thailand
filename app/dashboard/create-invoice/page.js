@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import DashboardLayout from "@/components/Dashboard/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
 import { normalizeRole } from "@/config/dashboardRoutes";
-import { createInvoice, getAllInquiries } from "@/services/orderFlowService";
+import { createInvoice, getAllInquiries , uploadInvoiceImage} from "@/services/orderFlowService";
 import { fetchProduct, fetchProducts } from "@/services/catalogService";
 import { Calculator, Loader2, PackagePlus, Plus, Search, Sparkles, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -262,6 +262,7 @@ export default function CreateInvoicePage() {
   const [editableItems, setEditableItems] = useState([]);
   const [termsAndConditions, setTermsAndConditions] = useState("");
   const [additionalMessages, setAdditionalMessages] = useState("");
+   const [uploadingIndex, setUploadingIndex] = useState(null); 
   const validityDateRef = useRef(null);
   const debouncedSearch = useDebouncedValue(productSearch, 300);
 
@@ -596,16 +597,36 @@ export default function CreateInvoicePage() {
     setInvoiceMeta((prev) => ({ ...prev, [key]: value }));
   };
 
-  const uploadItemImage = (index, file) => {
+  // const uploadItemImage = (index, file) => {
+  //   if (!file) return;
+
+  //   const reader = new FileReader();
+  //   reader.onload = () => {
+  //     updateItem(index, "image", typeof reader.result === "string" ? reader.result : "");
+  //   };
+  //   reader.readAsDataURL(file);
+  // };
+
+
+    const uploadItemImage = async (index, file) => {
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      updateItem(index, "image", typeof reader.result === "string" ? reader.result : "");
-    };
-    reader.readAsDataURL(file);
-  };
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5MB");
+      return;
+    }
 
+    try {
+      setUploadingIndex(index);
+      const { url } = await uploadInvoiceImage(file);
+      updateItem(index, "image", url);
+      toast.success("Image uploaded");
+    } catch (error) {
+      toast.error(error.message || "Failed to upload image");
+    } finally {
+      setUploadingIndex(null);
+    }
+  };
   const addCustomPaymentMethod = () => {
     const trimmed = customPaymentMethod.trim();
     if (!trimmed) {
@@ -913,7 +934,8 @@ export default function CreateInvoicePage() {
                     </div>
                   </div>
 
-                  <div className="grid gap-6 xl:grid-cols-2 xl:items-stretch">
+                  {/* <div className="grid gap-6 xl:grid-cols-2 xl:items-stretch"> */}
+                  <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2.3fr)_minmax(280px,0.9fr)] xl:items-stretch">
                     <div className="flex min-h-[24rem] flex-col rounded-3xl bg-white p-4 sm:p-5 shadow-sm ring-1 ring-slate-200">
                       <div className="flex items-center justify-between gap-3">
                         <div>
@@ -935,193 +957,442 @@ export default function CreateInvoicePage() {
                           const sizeOptions = getSizeOptionsFromTiers(item.pricingTiers);
 
                           return (
-                            <div key={`${item.productId || "item"}-${index}`} className="rounded-2xl border border-slate-200 p-4">
-                              <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-                                <div className="flex w-full flex-col gap-4 sm:flex-row xl:w-[260px]">
-                                  <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-slate-100">
-                                    {imageUrl ? (
-                                      <img src={imageUrl} alt={item.title || item.name} className="h-full w-full object-cover" />
-                                    ) : (
-                                      <div className="flex h-full w-full items-center justify-center text-slate-400">
-                                        <PackagePlus className="h-5 w-5" />
-                                      </div>
-                                    )}
-                                  </div>
-                                  <div className="min-w-0 w-full">
-                                    <p className="truncate font-semibold text-slate-900">{item.title || item.name || "Invoice item"}</p>
-                                    <p className="text-sm text-slate-600">{item.name || "Use the add products panel."}</p>
-                                    <p className="mt-1 text-sm font-medium text-slate-900">
-                                      {formatCurrency(Math.max(Number(item.quantity || 0) * Number(item.unitPrice || 0), 0))}
-                                    </p>
-                                  </div>
-                                </div>
+                            // <div key={`${item.productId || "item"}-${index}`} className="rounded-2xl border border-slate-200 p-4">
+                            //   <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+                            //     <div className="flex w-full flex-col gap-4 sm:flex-row xl:w-[260px]">
+                            //       <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-slate-100">
+                            //         {imageUrl ? (
+                            //           <img src={imageUrl} alt={item.title || item.name} className="h-full w-full object-cover" />
+                            //         ) : (
+                            //           <div className="flex h-full w-full items-center justify-center text-slate-400">
+                            //             <PackagePlus className="h-5 w-5" />
+                            //           </div>
+                            //         )}
+                            //       </div>
+                            //       <div className="min-w-0 w-full">
+                            //         <p className="truncate font-semibold text-slate-900">{item.title || item.name || "Invoice item"}</p>
+                            //         <p className="text-sm text-slate-600">{item.name || "Use the add products panel."}</p>
+                            //         <p className="mt-1 text-sm font-medium text-slate-900">
+                            //           {formatCurrency(Math.max(Number(item.quantity || 0) * Number(item.unitPrice || 0), 0))}
+                            //         </p>
+                            //       </div>
+                            //     </div>
 
-                                <div className="grid flex-1 gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
-                                  <label className="space-y-1 text-sm">
-                                    <span className="font-medium text-slate-700">Product name</span>
-                                    <input
-                                      value={item.name}
-                                      onChange={(event) => updateItem(index, "name", event.target.value)}
-                                      className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                    />
-                                  </label>
-                                  <label className="space-y-1 text-sm">
-                                    <span className="font-medium text-slate-700">Title</span>
-                                    <input
-                                      value={item.title || ""}
-                                      onChange={(event) => updateItem(index, "title", event.target.value)}
-                                      className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                    />
-                                  </label>
-                                  <label className="space-y-1 text-sm">
-                                    <span className="font-medium text-slate-700">Brand</span>
-                                    <input
-                                      value={item.brand || ""}
-                                      onChange={(event) => updateItem(index, "brand", event.target.value)}
-                                      className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                    />
-                                  </label>
-                                  <label className="space-y-1 text-sm">
-                                    <span className="font-medium text-slate-700">Pattern</span>
-                                    <input
-                                      value={item.pattern || ""}
-                                      onChange={(event) => updateItem(index, "pattern", event.target.value)}
-                                      className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                    />
-                                  </label>
-                                  <label className="space-y-1 text-sm">
-                                    <span className="font-medium text-slate-700">Size</span>
-                                    {sizeOptions.length > 0 ? (
-                                      <select
-                                        value={item.size || ""}
-                                        onChange={(event) => updateItem(index, "size", event.target.value)}
-                                        className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                      >
-                                        <option value="">Select size</option>
-                                        {sizeOptions.map((sizeOption) => (
-                                          <option key={sizeOption} value={sizeOption}>{sizeOption}</option>
-                                        ))}
-                                      </select>
-                                    ) : (
-                                      <input
-                                        value={item.size || ""}
-                                        onChange={(event) => updateItem(index, "size", event.target.value)}
-                                        placeholder="Ex: 26/30"
-                                        className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                      />
-                                    )}
-                                  </label>
-                                  <label className="space-y-1 text-sm">
-                                    <span className="font-medium text-slate-700">Qty</span>
-                                    <input
-                                      type="number"
-                                      min="0"
-                                      value={displayNumericValue(item.quantity)}
-                                      onChange={(event) => updateItem(index, "quantity", event.target.value)}
-                                      className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                    />
-                                  </label>
-                                  {isVehicleAccessoryItem(item) ? (
-                                    <label className="space-y-1 text-sm">
-                                      <span className="font-medium text-slate-700">Ply</span>
-                                      <input
-                                        value={item.ply || ""}
-                                        onChange={(event) => updateItem(index, "ply", event.target.value)}
-                                        placeholder="Ex: 16"
-                                        className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                      />
-                                    </label>
-                                  ) : null}
-                                  <label className="space-y-1 text-sm">
-                                    <span className="font-medium text-slate-700">Unit price</span>
-                                    <input
-                                      type="number"
-                                      min="0"
-                                      value={displayNumericValue(item.unitPrice)}
-                                      onChange={(event) => updateItem(index, "unitPrice", event.target.value)}
-                                      className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
-                                    />
-                                  </label>
-                                  <label className="space-y-1 text-sm sm:col-span-2">
-                                    <span className="font-medium text-slate-700">Item image</span>
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      onChange={(event) => uploadItemImage(index, event.target.files?.[0])}
-                                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-                                    />
-                                  </label>
-                                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 sm:col-span-2">
-                                    Line total: {formatCurrency(Math.max(Number(item.quantity || 0) * Number(item.unitPrice || 0), 0))}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => removeItem(index)}
-                                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 sm:w-auto"
-                                  >
-                                    <Trash2 className="h-4 w-4" /> Remove
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
+                            //     <div className="grid flex-1 gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+                            //       <label className="space-y-1 text-sm">
+                            //         <span className="font-medium text-slate-700">Product name</span>
+                            //         <input
+                            //           value={item.name}
+                            //           onChange={(event) => updateItem(index, "name", event.target.value)}
+                            //           className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //         />
+                            //       </label>
+                            //       <label className="space-y-1 text-sm">
+                            //         <span className="font-medium text-slate-700">Title</span>
+                            //         <input
+                            //           value={item.title || ""}
+                            //           onChange={(event) => updateItem(index, "title", event.target.value)}
+                            //           className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //         />
+                            //       </label>
+                            //       <label className="space-y-1 text-sm">
+                            //         <span className="font-medium text-slate-700">Brand</span>
+                            //         <input
+                            //           value={item.brand || ""}
+                            //           onChange={(event) => updateItem(index, "brand", event.target.value)}
+                            //           className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //         />
+                            //       </label>
+                            //       <label className="space-y-1 text-sm">
+                            //         <span className="font-medium text-slate-700">Pattern</span>
+                            //         <input
+                            //           value={item.pattern || ""}
+                            //           onChange={(event) => updateItem(index, "pattern", event.target.value)}
+                            //           className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //         />
+                            //       </label>
+                            //       <label className="space-y-1 text-sm">
+                            //         <span className="font-medium text-slate-700">Size</span>
+                            //         {sizeOptions.length > 0 ? (
+                            //           <select
+                            //             value={item.size || ""}
+                            //             onChange={(event) => updateItem(index, "size", event.target.value)}
+                            //             className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //           >
+                            //             <option value="">Select size</option>
+                            //             {sizeOptions.map((sizeOption) => (
+                            //               <option key={sizeOption} value={sizeOption}>{sizeOption}</option>
+                            //             ))}
+                            //           </select>
+                            //         ) : (
+                            //           <input
+                            //             value={item.size || ""}
+                            //             onChange={(event) => updateItem(index, "size", event.target.value)}
+                            //             placeholder="Ex: 26/30"
+                            //             className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //           />
+                            //         )}
+                            //       </label>
+                            //       <label className="space-y-1 text-sm">
+                            //         <span className="font-medium text-slate-700">Qty</span>
+                            //         <input
+                            //           type="number"
+                            //           min="0"
+                            //           value={displayNumericValue(item.quantity)}
+                            //           onChange={(event) => updateItem(index, "quantity", event.target.value)}
+                            //           className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //         />
+                            //       </label>
+                            //       {isVehicleAccessoryItem(item) ? (
+                            //         <label className="space-y-1 text-sm">
+                            //           <span className="font-medium text-slate-700">Ply</span>
+                            //           <input
+                            //             value={item.ply || ""}
+                            //             onChange={(event) => updateItem(index, "ply", event.target.value)}
+                            //             placeholder="Ex: 16"
+                            //             className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //           />
+                            //         </label>
+                            //       ) : null}
+                            //       <label className="space-y-1 text-sm">
+                            //         <span className="font-medium text-slate-700">Unit price</span>
+                            //         <input
+                            //           type="number"
+                            //           min="0"
+                            //           value={displayNumericValue(item.unitPrice)}
+                            //           onChange={(event) => updateItem(index, "unitPrice", event.target.value)}
+                            //           className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none focus:border-teal-500"
+                            //         />
+                            //       </label>
+                            //       <label className="space-y-1 text-sm sm:col-span-2">
+                            //         <span className="font-medium text-slate-700">Item image</span>
+                            //         <input
+                            //           type="file"
+                            //           accept="image/*"
+                            //           onChange={(event) => uploadItemImage(index, event.target.files?.[0])}
+                            //           className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                            //         />
+                            //       </label>
+                            //       <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 sm:col-span-2">
+                            //         Line total: {formatCurrency(Math.max(Number(item.quantity || 0) * Number(item.unitPrice || 0), 0))}
+                            //       </div>
+                            //       <button
+                            //         type="button"
+                            //         onClick={() => removeItem(index)}
+                            //         className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 sm:w-auto"
+                            //       >
+                            //         <Trash2 className="h-4 w-4" /> Remove
+                            //       </button>
+                            //     </div>
+                            //   </div>
+                            // </div>
+
+
+<div
+  key={`${item.productId || "item"}-${index}`}
+  className="rounded-2xl border border-slate-200 bg-white p-4"
+>
+  {/* Product header */}
+  <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="flex min-w-0 items-center gap-3">
+      <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-slate-100">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={item.title || item.name}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-slate-400">
+            <PackagePlus className="h-5 w-5" />
+          </div>
+        )}
+      </div>
+
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-slate-900">
+          {item.title || item.name || "Invoice item"}
+        </p>
+        <p className="truncate text-xs text-slate-500">
+          {item.brand || item.categoryName || "Product"}
+        </p>
+        <p className="mt-1 text-sm font-semibold text-teal-700">
+          {formatCurrency(
+            Math.max(
+              Number(item.quantity || 0) * Number(item.unitPrice || 0),
+              0
+            )
+          )}
+        </p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      onClick={() => removeItem(index)}
+      className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-100"
+    >
+      <Trash2 className="h-3.5 w-3.5" />
+      Remove
+    </button>
+  </div>
+
+  {/* Product fields */}
+  <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
+    <label className="min-w-0 space-y-1 text-sm">
+      <span className="block font-medium text-slate-700">Product name</span>
+      <input
+        value={item.name}
+        onChange={(event) =>
+          updateItem(index, "name", event.target.value)
+        }
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+      />
+    </label>
+
+    <label className="min-w-0 space-y-1 text-sm">
+      <span className="block font-medium text-slate-700">Title</span>
+      <input
+        value={item.title || ""}
+        onChange={(event) =>
+          updateItem(index, "title", event.target.value)
+        }
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+      />
+    </label>
+
+    <label className="min-w-0 space-y-1 text-sm">
+      <span className="block font-medium text-slate-700">Brand</span>
+      <input
+        value={item.brand || ""}
+        onChange={(event) =>
+          updateItem(index, "brand", event.target.value)
+        }
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+      />
+    </label>
+
+    <label className="min-w-0 space-y-1 text-sm">
+      <span className="block font-medium text-slate-700">Pattern</span>
+      <input
+        value={item.pattern || ""}
+        onChange={(event) =>
+          updateItem(index, "pattern", event.target.value)
+        }
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+      />
+    </label>
+
+    <label className="min-w-0 space-y-1 text-sm">
+      <span className="block font-medium text-slate-700">Size</span>
+
+      {sizeOptions.length > 0 ? (
+        <select
+          value={item.size || ""}
+          onChange={(event) =>
+            updateItem(index, "size", event.target.value)
+          }
+          className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+        >
+          <option value="">Select size</option>
+          {sizeOptions.map((sizeOption) => (
+            <option key={sizeOption} value={sizeOption}>
+              {sizeOption}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          value={item.size || ""}
+          onChange={(event) =>
+            updateItem(index, "size", event.target.value)
+          }
+          placeholder="Ex: 26/30"
+          className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+        />
+      )}
+    </label>
+
+    <label className="min-w-0 space-y-1 text-sm">
+      <span className="block font-medium text-slate-700">Quantity</span>
+      <input
+        type="number"
+        min="0"
+        value={displayNumericValue(item.quantity)}
+        onChange={(event) =>
+          updateItem(index, "quantity", event.target.value)
+        }
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+      />
+    </label>
+
+    {isVehicleAccessoryItem(item) && (
+      <label className="min-w-0 space-y-1 text-sm">
+        <span className="block font-medium text-slate-700">Ply</span>
+        <input
+          value={item.ply || ""}
+          onChange={(event) =>
+            updateItem(index, "ply", event.target.value)
+          }
+          placeholder="Ex: 16"
+          className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+        />
+      </label>
+    )}
+
+    <label className="min-w-0 space-y-1 text-sm">
+      <span className="block font-medium text-slate-700">Unit price</span>
+      <input
+        type="number"
+        min="0"
+        value={displayNumericValue(item.unitPrice)}
+        onChange={(event) =>
+          updateItem(index, "unitPrice", event.target.value)
+        }
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-500"
+      />
+    </label>
+
+    {/* <label className="min-w-0 space-y-1 text-sm lg:col-span-2">
+      <span className="block font-medium text-slate-700">Item image</span>
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(event) =>
+          uploadItemImage(index, event.target.files?.[0])
+        }
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-xs text-slate-900 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-900 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+      />
+    </label> */}
+
+        <label className="min-w-0 space-y-1 text-sm lg:col-span-2">
+      <span className="block font-medium text-slate-700">
+        Item image {uploadingIndex === index ? "(uploading...)" : ""}
+      </span>
+      <input
+        type="file"
+        accept="image/*"
+        disabled={uploadingIndex === index}
+        onChange={(event) => {
+          uploadItemImage(index, event.target.files?.[0]);
+          event.target.value = "";
+        }}
+        className="w-full min-w-0 rounded-xl border border-slate-200 px-2 py-2 text-xs text-slate-900 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-900 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-white disabled:opacity-50"
+      />
+    </label>
+
+    <div className="flex min-w-0 items-center justify-between rounded-xl border border-teal-100 bg-teal-50 px-3 py-2.5 text-sm sm:col-span-2 lg:col-span-1">
+      <span className="font-medium text-slate-600">Line total</span>
+      <span className="font-semibold text-teal-700">
+        {formatCurrency(
+          Math.max(
+            Number(item.quantity || 0) * Number(item.unitPrice || 0),
+            0
+          )
+        )}
+      </span>
+    </div>
+  </div>
+</div>
+
                           );
                         })}
                       </div>
                     </div>
 
-                    <div className="flex min-h-[24rem] flex-col rounded-3xl bg-white p-4 sm:p-5 shadow-sm ring-1 ring-slate-200">
-                      <h3 className="text-lg font-semibold text-slate-900">Add products</h3>
-                      <label className="mt-3 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 focus-within:border-teal-500">
-                        <Search className="h-4 w-4 text-slate-400" />
-                        <input
-                          value={productSearch}
-                          onChange={(event) => setProductSearch(event.target.value)}
-                          placeholder="Search existing products"
-                          className="w-full bg-transparent text-sm text-slate-900 outline-none"
-                        />
-                      </label>
+                    {/* <div className="flex min-h-[24rem] flex-col rounded-3xl bg-white p-4 sm:p-5 shadow-sm ring-1 ring-slate-200"> */}
+                    
+<div className="flex min-h-[24rem] min-w-0 w-full flex-col rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
+  <h3 className="text-lg font-semibold text-slate-900">
+    Add products
+  </h3>
 
-                      <div className="mt-3 flex-1 space-y-3 overflow-y-auto rounded-2xl border border-slate-200 p-3">
-                        {productLoading ? (
-                          <div className="flex items-center justify-center py-6 text-teal-600">
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                          </div>
-                        ) : productResults.length === 0 ? (
-                          <p className="py-6 text-center text-sm text-slate-500">No products found.</p>
-                        ) : (
-                          productResults.map((product) => {
-                            const imageUrl = getProductImage(product);
-                            const unitPrice = getProductUnitPrice(product);
+  {/* Product search */}
+  <label className="mt-3 flex min-w-0 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 transition focus-within:border-teal-500 focus-within:ring-2 focus-within:ring-teal-100">
+    <Search className="h-4 w-4 shrink-0 text-slate-400" />
 
-                            return (
-                              <div key={product.id} className="flex flex-col items-start gap-3 rounded-2xl border border-slate-200 p-3 sm:flex-row sm:items-center">
-                                <div className="h-14 w-14 overflow-hidden rounded-xl bg-slate-100">
-                                  {imageUrl ? (
-                                    <img src={imageUrl} alt={product.name} className="h-full w-full object-cover" />
-                                  ) : (
-                                    <div className="flex h-full w-full items-center justify-center text-slate-400">
-                                      <PackagePlus className="h-4 w-4" />
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate font-medium text-slate-900">{product.name}</p>
-                                  <p className="text-xs text-slate-600">{product.categoryName || "Catalog product"}</p>
-                                  <p className="text-xs text-slate-600">Price: {formatCurrency(unitPrice)}</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => addProduct(product)}
-                                  className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800"
-                                >
-                                  <Plus className="h-3.5 w-3.5" /> Add
-                                </button>
-                              </div>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>
+    <input
+      value={productSearch}
+      onChange={(event) => setProductSearch(event.target.value)}
+      placeholder="Search existing products"
+      className="min-w-0 w-full flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+    />
+  </label>
+
+  {/* Product results */}
+  <div className="mt-4 min-h-[12rem] min-w-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden rounded-2xl border border-slate-200 bg-slate-50/50 p-3">
+    {productLoading ? (
+      <div className="flex items-center justify-center py-8 text-teal-600">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    ) : productResults.length === 0 ? (
+      <p className="py-8 text-center text-sm text-slate-500">
+        No products found.
+      </p>
+    ) : (
+      productResults.map((product) => {
+        const imageUrl = getProductImage(product);
+        const unitPrice = getProductUnitPrice(product);
+
+        return (
+          <div
+            key={product.id}
+            className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-teal-300 hover:shadow-sm"
+          >
+            {/* Left: Product image */}
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt={product.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-slate-400">
+                  <PackagePlus className="h-5 w-5" />
+                </div>
+              )}
+            </div>
+
+            {/* Right: Product information */}
+            <div className="min-w-0 flex-1">
+              {/* Row 1: Product title */}
+              <p
+                className="truncate text-sm font-semibold text-slate-900"
+                title={product.name}
+              >
+                {product.name}
+              </p>
+
+              {/* Row 2: Category name */}
+              <p className="mt-1 truncate text-xs text-slate-500">
+                {product.categoryName || "Catalog product"}
+              </p>
+
+              {/* Row 3: Price and Add button */}
+              <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
+                <p className="min-w-0 truncate text-xs font-semibold text-slate-800">
+                  {formatCurrency(unitPrice)}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => addProduct(product)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-950 px-2.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-slate-800"
+                >
+                  <Plus className="h-3 w-3" />
+                  Add
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })
+    )}
+  </div>
+</div>
+
                   </div>
 
                   <div className="grid gap-6 xl:grid-cols-2 xl:items-stretch">

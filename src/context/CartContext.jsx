@@ -205,45 +205,98 @@ export const CartProvider = ({ children }) => {
     return cart.reduce((total, item) => total + item.quantity, 0);
   };
 
-  const canProceedToCheckout = () => {
-    const categories = getCartCategories();
-    const totalQuantity = getTotalQuantity();
+  // const canProceedToCheckout = () => {
+  //   const categories = getCartCategories();
+  //   const totalQuantity = getTotalQuantity();
 
-    // Check if cart is empty
-    if (cart.length === 0) {
-      return { canProceed: false, message: "Your cart is empty" };
-    }
+  //   // Check if cart is empty
+  //   if (cart.length === 0) {
+  //     return { canProceed: false, message: "Your cart is empty" };
+  //   }
 
-    // Check if multiple categories exist
-    if (categories.length > 1) {
-      return {
-        canProceed: false,
-        message: "Multiple categories detected.",
-        showWhatsApp: true,
-      };
-    }
+  //   // Check if multiple categories exist
+  //   if (categories.length > 1) {
+  //     return {
+  //       canProceed: false,
+  //       message: "Multiple categories detected.",
+  //       showWhatsApp: true,
+  //     };
+  //   }
 
-    // Get the MOQ for the current category (from first item)
-    const firstItem = cart[0];
-    const categoryMOQ = firstItem?.moq || 50;
-    const moqUnit = firstItem?.moqUnit || "units";
+  //   // Get the MOQ for the current category (from first item)
+  //   const firstItem = cart[0];
+  //   const categoryMOQ = firstItem?.moq || 50;
+  //   const moqUnit = firstItem?.moqUnit || "units";
 
-    // Check minimum quantity based on category MOQ
-    if (totalQuantity < categoryMOQ) {
-      const remaining = categoryMOQ - totalQuantity;
-      return {
-        canProceed: false,
-        message: `Minimum order quantity is ${categoryMOQ} ${moqUnit}. You have ${totalQuantity} ${moqUnit} in cart. Please add ${remaining} more ${moqUnit}.`,
-        showWhatsApp: true,
-        categoryMOQ: categoryMOQ,
-        moqUnit: moqUnit,
-        currentQuantity: totalQuantity,
-      };
-    }
+  //   // Check minimum quantity based on category MOQ
+  //   if (totalQuantity < categoryMOQ) {
+  //     const remaining = categoryMOQ - totalQuantity;
+  //     return {
+  //       canProceed: false,
+  //       message: `Minimum order quantity is ${categoryMOQ} ${moqUnit}. You have ${totalQuantity} ${moqUnit} in cart. Please add ${remaining} more ${moqUnit}.`,
+  //       showWhatsApp: true,
+  //       categoryMOQ: categoryMOQ,
+  //       moqUnit: moqUnit,
+  //       currentQuantity: totalQuantity,
+  //     };
+  //   }
 
-    return { canProceed: true };
+  //   return { canProceed: true };
+  // };
+
+
+ const canProceedToCheckout = () => {
+  if (cart.length === 0) {
+    return { canProceed: false, message: "Your cart is empty" };
+  }
+
+  // Resolve the MOQ for a single cart item
+  const getItemMOQ = (item) => {
+    const directMOQ = Number(item?.moq);
+    if (Number.isFinite(directMOQ) && directMOQ > 0) return directMOQ;
+
+    const tierMin = Number(item?.pricingTiers?.[0]?.minQuantity);
+    if (Number.isFinite(tierMin) && tierMin > 0) return tierMin;
+
+    return 50; // fallback
   };
 
+  // Check EVERY product against its OWN MOQ (no category restriction)
+  const failures = cart
+    .map((item) => {
+      const moq = getItemMOQ(item);
+      const unit = item.moqUnit || "units";
+      return {
+        name: item.name || "This product",
+        quantity: item.quantity,
+        moq,
+        unit,
+      };
+    })
+    .filter((row) => row.quantity < row.moq);
+
+  if (failures.length > 0) {
+    const message = failures
+      .map(
+        (f) =>
+          `"${f.name}" requires a minimum of ${f.moq} ${f.unit} (you have ${f.quantity}).`
+      )
+      .join(" ");
+
+    const first = failures[0];
+    return {
+      canProceed: false,
+      message,
+      showWhatsApp: true,
+      categoryMOQ: first.moq,
+      moqUnit: first.unit,
+      currentQuantity: first.quantity,
+      failures,
+    };
+  }
+
+  return { canProceed: true };
+};
   const toggleCart = () => {
     setIsCartOpen(!isCartOpen);
   };
