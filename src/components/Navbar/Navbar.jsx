@@ -631,14 +631,24 @@ const Navbar = () => {
   if (isDashboard) return null;
 
   // Navigate to selected subcategory
-  const handleProductClick = (categorySlug, subcategoryName) => {
-    const subcategorySlug = nameToSlug(subcategoryName);
-    const path = `/products/c/${categorySlug}/${subcategorySlug}/`;
+const handleProductClick = (categorySlug, subcategoryName) => {
+  const subcategorySlug = nameToSlug(subcategoryName);
+  const path = `/products/c/${categorySlug}/${subcategorySlug}/`;
 
-    navigate(path);
-    setIsProductsOpen(false);
-    setIsMenuOpen(false);
-  };
+  // Normalize trailing slash so "/x/y/" and "/x/y" compare equal
+  const currentPath = String(location?.pathname || "").replace(/\/+$/, "");
+  const targetPath = path.replace(/\/+$/, "");
+
+  setIsProductsOpen(false);
+  setIsMenuOpen(false);
+
+  // Already on this exact subcategory → do nothing (avoids no-op navigation blank state)
+  if (currentPath === targetPath) {
+    return;
+  }
+
+  navigate(path);
+};
 
   // Navigate to all products
   const handleViewAllProducts = () => {

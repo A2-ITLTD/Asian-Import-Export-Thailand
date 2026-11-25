@@ -430,56 +430,98 @@ const SubcategoryPageClient = () => {
     setTimeout(() => setShowSuggestions(false), 200);
   };
 
-  const handleBrandSelect = (brand) => {
-    setLoading(true);
-    setSelectedBrand(brand);
-    setShowBrandDropdown(false);
-    updateURLWithFilters(brand, sortBy, selectedTireType);
-  };
+const handleBrandSelect = (brand) => {
+  setShowBrandDropdown(false);
+  if (selectedBrand === brand) {
+    setLoading(false); // nothing to fetch
+    return;
+  }
+  setLoading(true);
+  setSelectedBrand(brand);
+  updateURLWithFilters(brand, sortBy, selectedTireType);
+};
 
   const toggleBrandDropdown = () => {
     setShowBrandDropdown(!showBrandDropdown);
   };
 
-  const handleSortSelect = (sortOption) => {
-    setLoading(true);
-    setSortBy(sortOption);
-    setShowSortDropdown(false);
-    updateURLWithFilters(selectedBrand, sortOption, selectedTireType);
-  };
+ const handleSortSelect = (sortOption) => {
+  setShowSortDropdown(false);
+  if (sortBy === sortOption) {
+    setLoading(false);
+    return;
+  }
+  setLoading(true);
+  setSortBy(sortOption);
+  updateURLWithFilters(selectedBrand, sortOption, selectedTireType);
+};
 
   const toggleSortDropdown = () => {
     setShowSortDropdown(!showSortDropdown);
   };
 
-  const handleTireTypeSelect = (tireType) => {
-    setLoading(true);
-    setSelectedTireType(tireType);
-    setShowTireTypeDropdown(false);
-    updateURLWithFilters(selectedBrand, sortBy, tireType);
-  };
+const handleTireTypeSelect = (tireType) => {
+  setShowTireTypeDropdown(false);
+  if (selectedTireType === tireType) {
+    setLoading(false);
+    return;
+  }
+  setLoading(true);
+  setSelectedTireType(tireType);
+  updateURLWithFilters(selectedBrand, sortBy, tireType);
+};
 
   const toggleTireTypeDropdown = () => {
     setShowTireTypeDropdown(!showTireTypeDropdown);
   };
 
   // Handler for when user clicks a brand from the banner
-  const handleBrandClickFromBanner = (brandName) => {
-    // Set the brand filter
-    setLoading(true);
-    setSelectedBrand(brandName);
-    updateURLWithFilters(brandName, sortBy, selectedTireType);
+  // const handleBrandClickFromBanner = (brandName) => {
+  //   // Set the brand filter
+  //   setLoading(true);
+  //   setSelectedBrand(brandName);
+  //   updateURLWithFilters(brandName, sortBy, selectedTireType);
     
-    // Scroll to the filter section with smooth animation
-    setTimeout(() => {
-      if (filterSectionRef.current) {
-        filterSectionRef.current.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }
-    }, 100);
-  };
+  //   // Scroll to the filter section with smooth animation
+  //   setTimeout(() => {
+  //     if (filterSectionRef.current) {
+  //       filterSectionRef.current.scrollIntoView({
+  //         behavior: "smooth",
+  //         block: "start",
+  //       });
+  //     }
+  //   }, 100);
+  // };
+
+  const handleBrandClickFromBanner = (brandName) => {
+  const isSameBrand = selectedBrand === brandName;
+
+  // If clicking the same brand that's already selected, just scroll
+  // (or clear the filter to show all products again).
+  if (isSameBrand) {
+    // Option A: Just scroll to filter section, no loading toggle
+    if (filterSectionRef.current) {
+      filterSectionRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+    return;
+  }
+
+  setLoading(true);
+  setSelectedBrand(brandName);
+  updateURLWithFilters(brandName, sortBy, selectedTireType);
+
+  setTimeout(() => {
+    if (filterSectionRef.current) {
+      filterSectionRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, 100);
+};
 
   // Check if current subcategory is Truck Tires
   const isTruckTires = isVehicleCategory && isTruckTiresSubcategory;

@@ -1968,6 +1968,7 @@ import { normalizeRole } from "@/config/dashboardRoutes";
 import { fetchCategories, fetchMedia, fetchProduct, saveProduct, uploadMedia, uploadMediaFromUrl } from "@/services/catalogService";
 import { ArrowLeft, Loader2, Save, Upload } from "lucide-react";
 import toast from "react-hot-toast";
+import dataService from "@/services/dataService";
 
 const createPricingTier = (index = 0) => ({
   minQuantity: index === 0 ? 0 : 1,
@@ -2009,7 +2010,7 @@ const productTemplate = {
   image: { url: "", publicId: "", alt: "" },
   images: [createImage(0)],
   keyAttributes: {},
-  packagingAndDelivery: { packaging: "", delivery: "" },
+  packagingAndDelivery: { packaging: "", delivery: "",  sellingUnits: "", deliveryTime: "" },
   priceSource: "",
   userReviews: [createReview(0)],
   tags: [""],
@@ -2064,6 +2065,14 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
   const [mediaTarget, setMediaTarget] = useState("gallery"); // "main" | "gallery"
   const [patternMode, setPatternMode] = useState("select"); // "select" | "other"
 
+
+   const [truckBrands, setTruckBrands] = useState([]);
+  const [truckBrandsLoading, setTruckBrandsLoading] = useState(false);
+  const [brandModalOpen, setBrandModalOpen] = useState(false);
+  const [newBrandName, setNewBrandName] = useState("");
+  const [newBrandImage, setNewBrandImage] = useState(null); // { file, preview, url, publicId }
+  const [newBrandSaving, setNewBrandSaving] = useState(false);
+
   const selectedCategory = categories.find((item) => String(item.id) === String(categoryId));
   const subcategories = selectedCategory?.subcategories || [];
   const selectedSubcategory = subcategories.find((item) => String(item.id) === String(subcategoryId));
@@ -2073,38 +2082,91 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
   // Use the dropdown ONLY when the subcategory is "Truck Tires"; otherwise a text box.
   const isTruckTiresSubcategory = selectedSubcategory?.name === TRUCK_TIRES_SUBCATEGORY_NAME;
 
+  // const applyProductToEditor = (selected) => {
+  //   const mergedImages = [selected.image, ...(selected.images || [])].filter((item) => item?.url || item?.publicId);
+  //   const packagingAndDelivery = selected.packagingAndDelivery || { packaging: "", delivery: "" };
+  //   const normalizedDelivery = String(packagingAndDelivery.delivery || packagingAndDelivery.deliveryTime || "").trim();
+  //   setEditor({
+  //     ...clone(productTemplate),
+  //     ...selected,
+  //     pricingTiers: Array.isArray(selected.pricingTiers) && selected.pricingTiers.length ? selected.pricingTiers : [createPricingTier(0)],
+  //     customizationOptions: Array.isArray(selected.customizationOptions) && selected.customizationOptions.length ? selected.customizationOptions : [""],
+  //     images: mergedImages.length ? mergedImages : [],
+  //     userReviews: Array.isArray(selected.userReviews) && selected.userReviews.length ? selected.userReviews : [createReview(0)],
+  //     tags: Array.isArray(selected.tags) && selected.tags.length ? selected.tags : [""],
+  //     packagingAndDelivery: {
+  //       ...packagingAndDelivery,
+  //       delivery: normalizedDelivery,
+  //       deliveryTime: normalizedDelivery,
+  //     },
+  //   });
+
+  //   setKeyAttributes(
+  //     selected.keyAttributes && typeof selected.keyAttributes === "object"
+  //       ? Object.entries(selected.keyAttributes).map(([key, value]) => ({ key, value: String(value ?? "") }))
+  //       : [createAttribute(0), createAttribute(1)]
+  //   );
+  //   setCategoryId(String(selected.category || ""));
+  //   setSubcategoryId(String(selected.subcategoryId || ""));
+
+  //   // Pre-detect pattern mode: if existing pattern isn't one of the presets → "other"
+  //   const existingPattern = String(selected.pattern || selected.keyAttributes?.Pattern || "").trim();
+  //   setPatternMode(existingPattern && !PATTERN_PRESETS.includes(existingPattern) ? "other" : "select");
+  // };
+
+
+
+
   const applyProductToEditor = (selected) => {
-    const mergedImages = [selected.image, ...(selected.images || [])].filter((item) => item?.url || item?.publicId);
-    const packagingAndDelivery = selected.packagingAndDelivery || { packaging: "", delivery: "" };
-    const normalizedDelivery = String(packagingAndDelivery.delivery || packagingAndDelivery.deliveryTime || "").trim();
-    setEditor({
-      ...clone(productTemplate),
-      ...selected,
-      pricingTiers: Array.isArray(selected.pricingTiers) && selected.pricingTiers.length ? selected.pricingTiers : [createPricingTier(0)],
-      customizationOptions: Array.isArray(selected.customizationOptions) && selected.customizationOptions.length ? selected.customizationOptions : [""],
-      images: mergedImages.length ? mergedImages : [],
-      userReviews: Array.isArray(selected.userReviews) && selected.userReviews.length ? selected.userReviews : [createReview(0)],
-      tags: Array.isArray(selected.tags) && selected.tags.length ? selected.tags : [""],
-      packagingAndDelivery: {
-        ...packagingAndDelivery,
-        delivery: normalizedDelivery,
-        deliveryTime: normalizedDelivery,
-      },
-    });
+  const mergedImages = [selected.image, ...(selected.images || [])].filter(
+    (item) => item?.url || item?.publicId
+  );
+  const pad = selected.packagingAndDelivery || {};
 
-    setKeyAttributes(
-      selected.keyAttributes && typeof selected.keyAttributes === "object"
-        ? Object.entries(selected.keyAttributes).map(([key, value]) => ({ key, value: String(value ?? "") }))
-        : [createAttribute(0), createAttribute(1)]
-    );
-    setCategoryId(String(selected.category || ""));
-    setSubcategoryId(String(selected.subcategoryId || ""));
+  setEditor({
+    ...clone(productTemplate),
+    ...selected,
+    pricingTiers:
+      Array.isArray(selected.pricingTiers) && selected.pricingTiers.length
+        ? selected.pricingTiers
+        : [createPricingTier(0)],
+    customizationOptions:
+      Array.isArray(selected.customizationOptions) && selected.customizationOptions.length
+        ? selected.customizationOptions
+        : [""],
+    images: mergedImages.length ? mergedImages : [],
+    userReviews:
+      Array.isArray(selected.userReviews) && selected.userReviews.length
+        ? selected.userReviews
+        : [createReview(0)],
+    tags: Array.isArray(selected.tags) && selected.tags.length ? selected.tags : [""],
+    packagingAndDelivery: {
+      packaging: pad.packaging || "",
+      delivery: pad.delivery || "",
+      sellingUnits: pad.sellingUnits || "",
+      // legacy fallback: older docs may only have `delivery`
+      deliveryTime: pad.deliveryTime || pad.delivery || "",
+    },
+  });
 
-    // Pre-detect pattern mode: if existing pattern isn't one of the presets → "other"
-    const existingPattern = String(selected.pattern || selected.keyAttributes?.Pattern || "").trim();
-    setPatternMode(existingPattern && !PATTERN_PRESETS.includes(existingPattern) ? "other" : "select");
-  };
+  setKeyAttributes(
+    selected.keyAttributes && typeof selected.keyAttributes === "object"
+      ? Object.entries(selected.keyAttributes).map(([key, value]) => ({
+          key,
+          value: String(value ?? ""),
+        }))
+      : [createAttribute(0), createAttribute(1)]
+  );
+  setCategoryId(String(selected.category || ""));
+  setSubcategoryId(String(selected.subcategoryId || ""));
 
+  const existingPattern = String(
+    selected.pattern || selected.keyAttributes?.Pattern || ""
+  ).trim();
+  setPatternMode(
+    existingPattern && !PATTERN_PRESETS.includes(existingPattern) ? "other" : "select"
+  );
+};
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -2160,6 +2222,29 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
       setPatternMode("select");
     }
   }, [isTruckTiresSubcategory, patternMode]);
+
+
+   useEffect(() => {
+    if (!isTruckTiresSubcategory) return;
+
+    let cancelled = false;
+    const loadBrands = async () => {
+      setTruckBrandsLoading(true);
+      try {
+        const brands = await dataService.getTruckTireBrands({ all: true });
+        if (!cancelled) setTruckBrands(brands || []);
+      } catch (err) {
+        if (!cancelled) toast.error(err.message || "Failed to load truck tire brands");
+      } finally {
+        if (!cancelled) setTruckBrandsLoading(false);
+      }
+    };
+
+    loadBrands();
+    return () => {
+      cancelled = true;
+    };
+  }, [isTruckTiresSubcategory]);
 
   const updateField = (field, value) => {
     setEditor((current) => ({ ...current, [field]: value }));
@@ -2408,6 +2493,71 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
     setMediaPickerOpen(false);
   };
 
+
+   const openBrandModal = () => {
+    setNewBrandName("");
+    setNewBrandImage(null);
+    setBrandModalOpen(true);
+  };
+
+  const handleNewBrandFileChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be 5MB or smaller.");
+      return;
+    }
+    setNewBrandImage({
+      file,
+      preview: URL.createObjectURL(file),
+      url: "",
+      publicId: "",
+    });
+  };
+
+  const handleCreateBrand = async () => {
+    const name = String(newBrandName || "").trim();
+    if (!name) {
+      toast.error("Brand name is required.");
+      return;
+    }
+    if (!newBrandImage?.file) {
+      toast.error("Brand image is required.");
+      return;
+    }
+
+    setNewBrandSaving(true);
+    try {
+      const upload = await dataService.uploadImage(newBrandImage.file);
+      const imageUrl = upload?.url || upload?.secure_url || "";
+      const imagePublicId = upload?.publicId || upload?.public_id || "";
+
+      if (!imageUrl) throw new Error("Image upload did not return a URL.");
+
+      const created = await dataService.createTruckTireBrand({
+        name,
+        image: imageUrl,
+        imagePublicId,
+        isActive: true,
+        displayOrder: truckBrands.length,
+      });
+
+      const nextBrands = [...truckBrands, created];
+      setTruckBrands(nextBrands);
+      updateField("brand", created.name);
+      setBrandModalOpen(false);
+      toast.success(`Brand "${created.name}" created`);
+    } catch (err) {
+      toast.error(err.message || "Failed to create brand.");
+    } finally {
+      setNewBrandSaving(false);
+    }
+  };
+
   // ─────────────────────────────────────────────────────────────
   // PAYLOAD / SAVE
   // ─────────────────────────────────────────────────────────────
@@ -2444,7 +2594,13 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
 
     const payloadPattern = showPatternField ? String(editor.pattern || "").trim() : "";
 
-    const packagingAndDelivery = { ...(editor.packagingAndDelivery || {}) };
+    // const packagingAndDelivery = { ...(editor.packagingAndDelivery || {}) };
+    const packagingAndDelivery = {
+  packaging: String(editor.packagingAndDelivery?.packaging || "").trim(),
+  delivery: String(editor.packagingAndDelivery?.delivery || "").trim(),
+  sellingUnits: String(editor.packagingAndDelivery?.sellingUnits || "").trim(),
+  deliveryTime: String(editor.packagingAndDelivery?.deliveryTime || "").trim(),
+};
     const deliveryText = String(packagingAndDelivery.delivery || packagingAndDelivery.deliveryTime || "").trim();
     if (deliveryText) {
       packagingAndDelivery.delivery = deliveryText;
@@ -2620,10 +2776,53 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
               <input value={editor.slug || ""} onChange={(event) => updateField("slug", event.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
             </label>
            
-            <label className="space-y-2 text-sm">
+                      <div className="space-y-2 text-sm">
               <span className="font-medium text-gray-700">Brand</span>
-              <input value={editor.brand || ""} onChange={(event) => updateField("brand", event.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
-            </label>
+
+              {isTruckTiresSubcategory ? (
+                <>
+                  <select
+                    value={editor.brand || ""}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      if (value === "__add_new__") {
+                        openBrandModal();
+                      } else {
+                        updateField("brand", value);
+                      }
+                    }}
+                    disabled={truckBrandsLoading}
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500 bg-white"
+                  >
+                    <option value="">
+                      {truckBrandsLoading ? "Loading brands…" : "Select brand"}
+                    </option>
+                    {truckBrands.map((brand) => (
+                      <option key={brand.id || brand.name} value={brand.name}>
+                        {brand.name}
+                      </option>
+                    ))}
+                    <option value="__add_new__">+ Add new brand…</option>
+                  </select>
+
+                  {/* Show a warning if the saved brand no longer exists in the table */}
+                  {editor.brand &&
+                    !truckBrands.some((b) => b.name === editor.brand) &&
+                    !truckBrandsLoading ? (
+                      <p className="text-xs text-amber-600">
+                        Current value "{editor.brand}" is not in the brand table.
+                        Pick one or add it.
+                      </p>
+                    ) : null}
+                </>
+              ) : (
+                <input
+                  value={editor.brand || ""}
+                  onChange={(event) => updateField("brand", event.target.value)}
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+                />
+              )}
+            </div>
             <label className="space-y-2 text-sm">
               <span className="font-medium text-gray-700">Price</span>
               <input value={editor.price || ""} onChange={(event) => updateField("price", event.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
@@ -2974,7 +3173,7 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          {/* <div className="grid gap-4 md:grid-cols-2">
             <label className="space-y-2 text-sm">
               <span className="font-medium text-gray-700">Packaging</span>
               <input value={editor.packagingAndDelivery?.packaging || ""} onChange={(event) => setEditor((current) => ({ ...current, packagingAndDelivery: { ...(current.packagingAndDelivery || {}), packaging: event.target.value } }))} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
@@ -2987,7 +3186,89 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
               <span className="font-medium text-gray-700">Price source</span>
               <input value={editor.priceSource || ""} onChange={(event) => updateField("priceSource", event.target.value)} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
             </label>
-          </div>
+          </div> */}
+
+          <div className="grid gap-4 md:grid-cols-2">
+  <label className="space-y-2 text-sm">
+    <span className="font-medium text-gray-700">Packaging Information</span>
+    <input
+      value={editor.packagingAndDelivery?.packaging || ""}
+      onChange={(event) =>
+        setEditor((current) => ({
+          ...current,
+          packagingAndDelivery: {
+            ...(current.packagingAndDelivery || {}),
+            packaging: event.target.value,
+          },
+        }))
+      }
+      className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+    />
+  </label>
+
+  <label className="space-y-2 text-sm">
+    <span className="font-medium text-gray-700">Delivery Time</span>
+    <input
+      value={editor.packagingAndDelivery?.delivery || ""}
+      onChange={(event) =>
+        setEditor((current) => ({
+          ...current,
+          packagingAndDelivery: {
+            ...(current.packagingAndDelivery || {}),
+            delivery: event.target.value,
+          },
+        }))
+      }
+          placeholder="e.g. 30-45 days"
+      className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+    />
+  </label>
+
+  <label className="space-y-2 text-sm">
+    <span className="font-medium text-gray-700">Selling units</span>
+    <input
+      value={editor.packagingAndDelivery?.sellingUnits || ""}
+      onChange={(event) =>
+        setEditor((current) => ({
+          ...current,
+          packagingAndDelivery: {
+            ...(current.packagingAndDelivery || {}),
+            sellingUnits: event.target.value,
+          },
+        }))
+      }
+      placeholder="e.g. Single item, Pallet, Container"
+      className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+    />
+  </label>
+
+  {/* <label className="space-y-2 text-sm">
+    <span className="font-medium text-gray-700">Delivery time</span>
+    <input
+      value={editor.packagingAndDelivery?.deliveryTime || ""}
+      onChange={(event) =>
+        setEditor((current) => ({
+          ...current,
+          packagingAndDelivery: {
+            ...(current.packagingAndDelivery || {}),
+            deliveryTime: event.target.value,
+          },
+        }))
+      }
+      placeholder="e.g. 30-45 days"
+      className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+    />
+  </label> */}
+
+  <label className="space-y-2 text-sm md:col-span-2">
+    <span className="font-medium text-gray-700">Price source</span>
+    <input
+      value={editor.priceSource || ""}
+      onChange={(event) => updateField("priceSource", event.target.value)}
+      className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+    />
+  </label>
+</div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -3013,10 +3294,17 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
                       <span className="font-medium text-gray-700">Rating</span>
                       <input type="number" min="0" max="5" step="0.1" value={review.rating ?? 0} onChange={(event) => updateArrayField("userReviews", index, { ...review, rating: event.target.value })} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
                     </label>
-                    <label className="space-y-2 text-sm">
-                      <span className="font-medium text-gray-700">Date</span>
-                      <input value={review.date || ""} onChange={(event) => updateArrayField("userReviews", index, { ...review, date: event.target.value })} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
-                    </label>
+                  <label className="space-y-2 text-sm">
+  <span className="font-medium text-gray-700">Date</span>
+  <input
+    type="date"
+    value={review.date || ""}
+    onChange={(event) =>
+      updateArrayField("userReviews", index, { ...review, date: event.target.value })
+    }
+    className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+  />
+</label>
                     <label className="space-y-2 text-sm md:col-span-2 lg:col-span-2">
                       <span className="font-medium text-gray-700">Title</span>
                       <input value={review.title || ""} onChange={(event) => updateArrayField("userReviews", index, { ...review, title: event.target.value })} className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
@@ -3114,6 +3402,89 @@ export default function ProductEditorPage({ mode = "create", productId = "", ret
             </div>
           </div>
         ) : null}
+
+
+ {brandModalOpen ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Add new truck tire brand
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setBrandModalOpen(false)}
+                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                  disabled={newBrandSaving}
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <label className="block space-y-2 text-sm">
+                  <span className="font-medium text-gray-700">Brand name *</span>
+                  <input
+                    value={newBrandName}
+                    onChange={(event) => setNewBrandName(event.target.value)}
+                    placeholder="e.g. Bridgestone"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500"
+                    disabled={newBrandSaving}
+                    autoFocus
+                  />
+                </label>
+
+                <div className="space-y-2 text-sm">
+                  <span className="font-medium text-gray-700">Brand image *</span>
+                  <div className="flex items-start gap-3">
+                    <div className="h-20 w-32 flex-shrink-0 overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50">
+                      {newBrandImage?.preview ? (
+                        <img
+                          src={newBrandImage.preview}
+                          alt="Preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
+                          No image
+                        </div>
+                      )}
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleNewBrandFileChange}
+                      className="block w-full text-sm text-gray-600 file:mr-3 file:px-3 file:py-2 file:rounded-md file:border-0 file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100"
+                      disabled={newBrandSaving}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setBrandModalOpen(false)}
+                    disabled={newBrandSaving}
+                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCreateBrand}
+                    disabled={
+                      newBrandSaving || !newBrandName.trim() || !newBrandImage?.file
+                    }
+                    className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
+                  >
+                    {newBrandSaving ? "Saving…" : "Create brand"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
+        
       </div>
     </DashboardLayout>
   );

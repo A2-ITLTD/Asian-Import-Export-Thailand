@@ -22,6 +22,19 @@ import {
 } from "@/lib/structuredData";
 import { ProductDetailsPageSkeleton } from "@/components/shared/RouteSkeletons";
 
+
+const SUPPLIER_FIELDS = [
+  "Brand",
+  "Manufacturer",
+  "Origin",
+  "Place of Origin",
+  "Packaging",
+  "Package",
+  "Supply Ability",
+  "Shelf Life",
+  "Processing",
+];
+
 // Helper functions for recommended products
 const parsePrice = (priceStr) => {
   if (!priceStr) return null;
@@ -546,6 +559,12 @@ const ProductDetails = () => {
     hasReviews
       ? reviews.reduce((sum, review) => sum + Number(review?.rating || 0), 0) / reviews.length
       : 0;
+
+
+       const hasSupplierInfo = SUPPLIER_FIELDS.some((key) => {
+    const value = product?.keyAttributes?.[key];
+    return value !== undefined && value !== null && String(value).trim() !== "";
+  });
 
   return (
     <>
@@ -1466,6 +1485,8 @@ const ProductDetails = () => {
           </div>
 
           {/* Supplier Information */}
+
+          {hasSupplierInfo && (
           <div className="mt-10 sm:mt-12 bg-white p-4 sm:p-6 rounded-lg border border-gray-200 shadow-sm">
             <h3 className="text-xl font-semibold mb-4 text-teal-800 border-b-2 border-amber-400 pb-2">
               Supplier Information
@@ -1545,6 +1566,7 @@ const ProductDetails = () => {
               )}
             </div>
           </div>
+          )}
 
           {/* Customization Options */}
           {product.customizationOptions &&
@@ -1562,31 +1584,57 @@ const ProductDetails = () => {
             )}
 
           {/* Shipping Information */}
-          {product.shipping && (
-            <div className="mt-10 sm:mt-12 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-soft">
-              <h3 className="text-xl font-semibold mb-4 text-teal-800 border-b-2 border-amber-400 pb-2">
-                Shipping & Delivery
-              </h3>
-              <p className="text-gray-700 text-sm sm:text-base">{product.shipping}</p>
-              {product.packagingAndDelivery && (
-                <div className="mt-4 grid grid-cols-2 md:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-base">
-                  <div>
-                    <p className="text-gray-600">Selling Units:</p>
-                    <p className="text-teal-800 font-medium">
-                      {product.packagingAndDelivery.sellingUnits}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">Delivery Time:</p>
-                    <p className="text-teal-800 font-medium">
-                      {product.packagingAndDelivery.deliveryTime ||
-                        "Will vary based on order quantity and region"}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+         {(product.shipping ||
+  product.priceSource ||
+  product.packagingAndDelivery?.packaging ||
+  product.packagingAndDelivery?.sellingUnits ||
+  product.packagingAndDelivery?.deliveryTime) && (
+  <div className="mt-10 sm:mt-12 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-soft">
+    <h3 className="text-xl font-semibold mb-4 text-teal-800 border-b-2 border-amber-400 pb-2">
+      Shipping & Delivery
+    </h3>
+
+    {product.shipping && (
+      <p className="text-gray-700 text-sm sm:text-base">{product.shipping}</p>
+    )}
+
+    <div className="mt-4 grid grid-cols-2 md:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-base">
+      {product.packagingAndDelivery?.packaging && (
+        <div>
+          <p className="text-gray-600">Packaging Information:</p>
+          <p className="text-teal-800 font-medium">
+            {product.packagingAndDelivery.packaging}
+          </p>
+        </div>
+      )}
+
+      {product.packagingAndDelivery?.sellingUnits && (
+        <div>
+          <p className="text-gray-600">Selling Units:</p>
+          <p className="text-teal-800 font-medium">
+            {product.packagingAndDelivery.sellingUnits}
+          </p>
+        </div>
+      )}
+
+      {product.packagingAndDelivery?.deliveryTime && (
+        <div>
+          <p className="text-gray-600">Delivery Time:</p>
+          <p className="text-teal-800 font-medium">
+            {product.packagingAndDelivery.deliveryTime}
+          </p>
+        </div>
+      )}
+
+      {product.priceSource && (
+        <div>
+          <p className="text-gray-600">Price Source:</p>
+          <p className="text-teal-800 font-medium">{product.priceSource}</p>
+        </div>
+      )}
+    </div>
+  </div>
+)}
 
           {/* Recommended Products Section */}
           {recommendedProducts.length > 0 && (
