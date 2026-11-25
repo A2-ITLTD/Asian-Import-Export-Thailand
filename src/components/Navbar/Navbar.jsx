@@ -631,23 +631,50 @@ const Navbar = () => {
   if (isDashboard) return null;
 
   // Navigate to selected subcategory
+// const handleProductClick = (categorySlug, subcategoryName) => {
+//   const subcategorySlug = nameToSlug(subcategoryName);
+//   const path = `/products/c/${categorySlug}/${subcategorySlug}/`;
+
+//   // Normalize trailing slash so "/x/y/" and "/x/y" compare equal
+//   const currentPath = String(location?.pathname || "").replace(/\/+$/, "");
+//   const targetPath = path.replace(/\/+$/, "");
+
+//   setIsProductsOpen(false);
+//   setIsMenuOpen(false);
+
+//   // Already on this exact subcategory → do nothing (avoids no-op navigation blank state)
+//   if (currentPath === targetPath) {
+//     return;
+//   }
+
+//   navigate(path);
+// };
+
+
+// Navigate to selected subcategory (query-param route)
 const handleProductClick = (categorySlug, subcategoryName) => {
   const subcategorySlug = nameToSlug(subcategoryName);
-  const path = `/products/c/${categorySlug}/${subcategorySlug}/`;
 
-  // Normalize trailing slash so "/x/y/" and "/x/y" compare equal
+  const targetPath = `/products/c/catalog`;
+  const targetQuery = `?category=${encodeURIComponent(
+    categorySlug
+  )}&subcategory=${encodeURIComponent(subcategorySlug)}`;
+  const fullUrl = `${targetPath}${targetQuery}`;
+
+  // Current URL components (for "already on this subcategory" check)
   const currentPath = String(location?.pathname || "").replace(/\/+$/, "");
-  const targetPath = path.replace(/\/+$/, "");
+  const currentSearch =
+    typeof window !== "undefined" ? window.location.search : "";
 
   setIsProductsOpen(false);
   setIsMenuOpen(false);
 
-  // Already on this exact subcategory → do nothing (avoids no-op navigation blank state)
-  if (currentPath === targetPath) {
+  // Already on this exact subcategory → do nothing (avoids no-op navigation)
+  if (currentPath === targetPath && currentSearch === targetQuery) {
     return;
   }
 
-  navigate(path);
+  navigate(fullUrl);
 };
 
   // Navigate to all products

@@ -120,11 +120,19 @@ const ProductCatalog = ({ isHomePage = false }) => {
     );
   };
 
+  // const handleSubcategoryClick = (category, subcategory) => {
+  //   const categorySlug = nameToSlug(category.name);
+  //   const subcategorySlug = nameToSlug(subcategory.name);
+  //   navigate(`/products/c/${categorySlug}/${subcategorySlug}/`);
+  // };
+
   const handleSubcategoryClick = (category, subcategory) => {
-    const categorySlug = nameToSlug(category.name);
-    const subcategorySlug = nameToSlug(subcategory.name);
-    navigate(`/products/c/${categorySlug}/${subcategorySlug}/`);
-  };
+  const categorySlug = nameToSlug(category.name);
+  const subcategorySlug = nameToSlug(subcategory.name);
+  navigate(
+    `/products/c/catalog?category=${encodeURIComponent(categorySlug)}&subcategory=${encodeURIComponent(subcategorySlug)}`
+  );
+};
 
   // Search functionality
   const handleSearchChange = (e) => {
@@ -160,7 +168,8 @@ const ProductCatalog = ({ isHomePage = false }) => {
   const handleSuggestionClick = (suggestion) => {
     setShowSuggestions(false);
     setSearchQuery("");
-    navigate(`/product/${suggestion.id}`);
+    // navigate(`/product/${suggestion.id}`);
+    navigate(`/product?id=${encodeURIComponent(suggestion.id)}`);
   };
 
   const handleSearchSubmit = (e) => {

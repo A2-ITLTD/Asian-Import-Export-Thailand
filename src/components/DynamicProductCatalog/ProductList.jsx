@@ -197,7 +197,8 @@ const ProductList = ({
                       <ShoppingCart className="w-5 h-5" />
                     </button>
                     <Link
-                      href={`/product/${product.id}`}
+                      // href={`/product/${product.id}`}
+                       href={`/product?id=${product.id}`}
                       className="bg-white/95 backdrop-blur hover:bg-teal-600 hover:text-white text-teal-600 p-2.5 rounded-full shadow-lg ring-1 ring-teal-100 transition-colors"
                       title="View Details"
                     >
@@ -297,7 +298,8 @@ const ProductList = ({
                   <div className="flex flex-row gap-1.5 sm:gap-2">
                     {/* See Details Button */}
                     <Link
-                      href={`/product/${product.id}`}
+                      // href={`/product/${product.id}`}
+                       href={`/product?id=${product.id}`}
                       className="flex-1 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white py-1.5 md:py-2 rounded-lg text-[10px] sm:text-sm font-semibold transition-all text-center whitespace-nowrap shadow-sm hover:shadow-md sheen-on-hover"
                     >
                       <span className="sm:hidden">Details</span>
