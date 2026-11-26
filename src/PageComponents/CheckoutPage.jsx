@@ -323,13 +323,40 @@ const CheckoutPage = () => {
         paymentMethod: formData.paymentMethod,
       };
 
+      const successSnapshot = {
+        items: normalizedItems,
+        customer: {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          state: formData.state,
+          city: formData.city,
+          zone: formData.zone,
+          postalCode: formData.postalCode,
+          notes: formData.notes,
+        },
+        paymentMethod: formData.paymentMethod,
+        total: normalizedItems.reduce((sum, item) => sum + (item.lineTotal || 0), 0),
+        placedAt: new Date().toISOString(),
+      };
+      try {
+        sessionStorage.setItem(
+          "orderSuccessSnapshot",
+          JSON.stringify(successSnapshot)
+        );
+      } catch (error) {
+        console.error("Failed to save order snapshot:", error);
+      }
+
       await placeOrderInquiry(orderData);
 
       toast.success("Inquiry sent successfully. Our team will contact and confirm very shortly!");
       clearCart();
       // Logged-in customers can track the inquiry in their dashboard; guests are
       // taken to a confirmation page since they have no account to view it in.
-      router.push(user ? "/dashboard/my-inquiries" : "/order-success");
+      // router.push(user ? "/dashboard/my-inquiries" : "/order-success");
+      router.push("/order-success");
     } catch (error) {
       console.error("Order error:", error);
       toast.error("Failed to place order. Please try again.");
