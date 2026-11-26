@@ -239,19 +239,22 @@ const CartSidebar = () => {
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-3 md:p-4 border-b bg-gradient-to-r from-teal-600 to-teal-700 text-white">
-            <div className="flex items-center gap-2">
-              <ShoppingCart className="w-5 h-5 md:w-6 md:h-6" />
-                <h2 className="text-base md:text-xl font-bold">Shopping Cart</h2>
-            </div>
-            <button
-              onClick={toggleCart}
-              className="p-2 hover:bg-white/10 rounded-full transition-colors"
-              aria-label="Close Cart"
-            >
-              <X className="w-6 h-6" />
-            </button>
-          </div>
+          {/* Header */}
+{/* Header */}
+{/* Header */}
+<div className="flex items-center justify-between px-3 py-2.5 border-b bg-gradient-to-r from-teal-600 to-teal-700 text-white">
+  <div className="flex items-center gap-2">
+    <ShoppingCart className="w-5 h-5 md:w-5 md:h-5" />
+      <h2 className="text-sm md:text-base font-bold">Shopping Cart</h2>
+  </div>
+  <button
+    onClick={toggleCart}
+    className="p-1.5 hover:bg-white/10 rounded-full transition-colors"
+    aria-label="Close Cart"
+  >
+    <X className="w-5 h-5 md:w-5 md:h-5" />
+  </button>
+</div>
 
           {/* Cart Items */}
           <div className="flex-1 overflow-y-auto p-3 md:p-4">
@@ -345,12 +348,15 @@ const CartSidebar = () => {
                           // Truck Tires or Metals with tiered pricing
                           return (
                             <div className="mb-2">
-                              <p className="text-xs text-teal-600 mb-1">
+                            <div className="flex items-center gap-1.5 flex-wrap text-xs mb-1">
+                              <span className="text-teal-600">
                                 Tier: {priceInfo.tierInfo}
-                              </p>
-                              <p className="text-xs text-gray-600">
+                              </span>
+                              <span className="text-gray-400">•</span>
+                              <span className="text-gray-600">
                                 Unit: {priceInfo.unitPrice}
-                              </p>
+                              </span>
+                            </div>
                               <p className="text-blue-600 font-bold text-xs md:text-sm">
                                 Total: ${(priceInfo.numericUnitPrice ?? 0).toFixed(2)} × {item.quantity} =
                                 ${Number.isFinite(priceInfo.total) ? priceInfo.total.toFixed(2) : "0.00"}
@@ -382,40 +388,41 @@ const CartSidebar = () => {
                       })()}
 
                       {/* Quantity Controls + Delete */}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() =>
-                              updateQuantity(item.id, item.quantity - 1)
-                            }
-                            className="p-1 rounded-md bg-teal-600 hover:bg-teal-700 transition-colors"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus className="w-4 h-4" />
-                          </button>
-                          <QuantityInput
-                            itemId={item.id}
-                            quantity={item.quantity}
-                            updateQuantity={updateQuantity}
-                          />
-                          <button
-                            onClick={() =>
-                              updateQuantity(item.id, item.quantity + 1)
-                            }
-                            className="p-1 rounded-md bg-teal-600 hover:bg-teal-700 transition-colors"
-                            aria-label="Increase quantity"
-                          >
-                            <Plus className="w-4 h-4" />
-                          </button>
-                        </div>
-                        <button
-                          onClick={() => removeFromCart(item.id)}
-                          className="p-2 md:p-1 text-red-500 hover:bg-red-50 rounded-md transition-colors"
-                          aria-label="Remove from cart"
-                        >
-                          <Trash2 className="w-5 h-5 md:w-4 md:h-4" />
-                        </button>
-                      </div>
+                      {/* Quantity Controls + Delete */}
+<div className="flex items-center justify-between gap-2 mt-1">
+  <div className="flex items-center gap-1">
+    <button
+      onClick={() =>
+        updateQuantity(item.id, item.quantity - 1)
+      }
+      className="p-0.5 rounded bg-teal-600 hover:bg-teal-700 transition-colors"
+      aria-label="Decrease quantity"
+    >
+      <Minus className="w-3 h-3 text-white" />
+    </button>
+    <QuantityInput
+      itemId={item.id}
+      quantity={item.quantity}
+      updateQuantity={updateQuantity}
+    />
+    <button
+      onClick={() =>
+        updateQuantity(item.id, item.quantity + 1)
+      }
+      className="p-0.5 rounded bg-teal-600 hover:bg-teal-700 transition-colors"
+      aria-label="Increase quantity"
+    >
+      <Plus className="w-3 h-3 text-white" />
+    </button>
+  </div>
+  <button
+    onClick={() => removeFromCart(item.id)}
+    className="p-1 text-red-500 hover:bg-red-50 rounded transition-colors"
+    aria-label="Remove from cart"
+  >
+    <Trash2 className="w-3.5 h-3.5" />
+  </button>
+</div>
                     </div>
                   </div>
                 ))}
@@ -457,18 +464,10 @@ const CartSidebar = () => {
                 );
               })()}
 
-              {/* Validation Message */}
+          
+
+
               {/* {!validation.canProceed && (
-                <div className="mb-3 p-2 md:p-3 bg-yellow-50 border border-yellow-200 rounded-md">
-                  <p className="text-xs md:text-sm text-yellow-800 flex items-start gap-2">
-                    <span className="text-yellow-600 mt-0.5">⚠️</span>
-                    <span>{validation.message}</span>
-                  </p>
-                </div>
-              )} */}
-
-
-              {!validation.canProceed && (
   <div className="mb-3 p-2 md:p-3 bg-yellow-50 border border-yellow-200 rounded-md">
     {validation.failures?.length ? (
       <ul className="text-xs md:text-sm text-yellow-800 space-y-1 list-disc pl-5">
@@ -485,42 +484,31 @@ const CartSidebar = () => {
       </p>
     )}
   </div>
+)} */}
+
+
+
+{!validation.canProceed && (
+  <div className="mb-2 p-2 bg-yellow-50 border border-yellow-200 rounded-md">
+    {validation.failures?.length ? (
+      <div className="max-h-20 overflow-y-auto pr-1">
+        <ul className="text-[10px] md:text-[11px] leading-snug text-yellow-800 space-y-0.5 list-disc pl-4">
+          {validation.failures.map((f, i) => (
+            <li key={i}>
+              <strong>{f.name}</strong>: need {f.moq} {f.unit}, have {f.quantity}.
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : (
+      <p className="text-[10px] md:text-[11px] text-yellow-800 flex items-start gap-1.5">
+        <span className="text-yellow-600 mt-0.5">⚠️</span>
+        <span>{validation.message}</span>
+      </p>
+    )}
+  </div>
 )}
 
-              {/* WhatsApp Contact Button */}
-              {/* {validation.showWhatsApp && (
-                <button
-                  onClick={() => {
-                    const whatsappNumber = "14379003996";
-                    let message = "";
-
-                    if (
-                      validation.categoryMOQ &&
-                      validation.currentQuantity < validation.categoryMOQ
-                    ) {
-                      // User has less than MOQ for a single category
-                      const unit = validation.moqUnit || "units";
-                      message = encodeURIComponent(
-                        `Hello, I would like to place a custom order. I have ${validation.currentQuantity} ${unit} in my cart but the minimum order quantity is ${validation.categoryMOQ} ${unit}.`
-                      );
-                    } else {
-                      // User has multiple categories
-                      message = encodeURIComponent(
-                        "Hello, I would like to place a custom order with multiple categories."
-                      );
-                    }
-
-                    window.open(
-                      `https://wa.me/${whatsappNumber}?text=${message}`,
-                      "_blank"
-                    );
-                  }}
-                  className="w-full mb-3 flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-3 text-sm rounded-md hover:bg-green-600 transition-colors font-semibold shadow-md md:py-3 md:px-4 md:text-base"
-                >
-                  <MessageCircle className="w-5 h-5" />
-                  Contact via WhatsApp for Custom Order
-                </button>
-              )} */}
 
               {/* WhatsApp Contact Button */}
 {validation.showWhatsApp && (
@@ -539,9 +527,9 @@ const CartSidebar = () => {
       );
       window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank");
     }}
-    className="w-full mb-3 flex items-center justify-center gap-2 bg-green-500 text-white py-2 px-3 text-sm rounded-md hover:bg-green-600 transition-colors font-semibold shadow-md md:py-3 md:px-4 md:text-base"
+   className="w-full mb-2 flex items-center justify-center gap-1.5 bg-green-500 text-white py-1.5 px-3 text-xs rounded-md hover:bg-green-600 transition-colors font-semibold shadow-sm md:py-2 md:px-3 md:text-sm"
   >
-    <MessageCircle className="w-5 h-5" />
+    <MessageCircle className="w-4 h-4" />
     Contact via WhatsApp for Custom Order
   </button>
 )}

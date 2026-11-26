@@ -147,3 +147,14 @@ export const uploadInvoiceImage = async (file) => {
 
   return data; // { url, publicId }
 };
+
+export const getInvoiceById = async (invoiceId) => {
+  return apiRequest(`/api/invoices/${invoiceId}`, { method: "GET" });
+};
+
+export const updateInvoice = async (invoiceId, payload) => {
+  return apiRequest(`/api/invoices/${invoiceId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+};

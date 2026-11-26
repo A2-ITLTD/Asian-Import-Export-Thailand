@@ -306,19 +306,25 @@ const ProductCatalog = ({ isHomePage = false }) => {
 
         <div className="flex flex-col lg:flex-row gap-3 sm:gap-4">
           {/* Left Sidebar - Company Info */}
-          <div className="lg:w-1/4">
-            <div className="bg-white rounded-2xl shadow-soft sticky top-[76px] max-h-[calc(100vh-100px)] overflow-auto">
-              {/* Replace the static image with the slider */}
-              <div className="h-full">
-                <ProductSlider />
-              </div>
 
-              <p className="text-gray-600 text-sm p-3 bg-white border-t border-gray-200">
-                Browse through our wide range of quality products across
-                multiple categories.
-              </p>
-            </div>
-          </div>
+          
+          
+{/* Left Sidebar - Company Info */}
+<div className="lg:w-1/4 min-w-0">
+  <div className="bg-white rounded-2xl shadow-soft sticky top-[76px] overflow-hidden">
+
+    {/* Product Slider */}
+    <ProductSlider />
+
+    {/* Company Description */}
+    <p className="text-gray-600 text-sm p-3 bg-white border-t border-gray-200">
+      Browse through our wide range of quality products across
+      multiple categories.
+    </p>
+
+  </div>
+</div>
+
 
           {/* Right Side - Categories Grid */}
           <div className="lg:w-3/4">

@@ -637,7 +637,17 @@ const CatalogPageClient = () => {
         {/* Category Banner */}
         {category?.name && products?.length > 0 && (
           <div className="mb-6 sm:mb-8">
-            <CategoryBanner category={category.name} products={products} />
+            {/* <CategoryBanner category={category.name} products={products} /> */}
+
+            {category?.name && products?.length > 0 && (
+  <div className="mb-6 sm:mb-8">
+    <CategoryBanner
+      category={category}
+      subcategory={subcategory}
+      products={products}
+    />
+  </div>
+)}
           </div>
         )}
 

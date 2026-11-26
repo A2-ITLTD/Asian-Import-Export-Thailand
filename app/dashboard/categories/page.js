@@ -518,9 +518,17 @@ export default function CategoriesPage() {
                   <span className="font-medium text-gray-700">Image URL</span>
                   <input value={editor.image?.url || ""} onChange={(event) => setEditor((current) => ({ ...current, image: { ...(current.image || {}), url: event.target.value } }))} placeholder="https://res.cloudinary.com/.../image/upload/..." className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-teal-500" />
                 </label>
-                <div className="space-y-2 text-sm">
-                  <span className="font-medium text-gray-700">Upload category image</span>
-                  <div className="flex flex-wrap items-center gap-2">
+               <div className="space-y-2 text-sm">
+  <span className="font-medium text-gray-700">Upload category image</span>
+
+  {/* Recommended image size tip */}
+  <p className="text-xs text-teal-700 bg-teal-50 border border-teal-100 rounded-lg px-3 py-2">
+    <span className="font-semibold">Recommended size: 1885 × 674 px</span>
+    <br />
+    This image will be used as the banner image on the products page.
+  </p>
+
+  <div className="flex flex-wrap items-center gap-2">
                     <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-700 hover:bg-gray-50">
                       {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload image
                       <input type="file" accept="image/*" onChange={handleCategoryImageUpload} className="hidden" />

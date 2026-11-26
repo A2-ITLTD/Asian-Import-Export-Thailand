@@ -684,13 +684,61 @@ export default function CreateInvoicePage() {
       }
     }
 
-    try {
+    // try {
+    //   setSaving(true);
+    //   const structuredMeta = serializeInvoiceMetaToNotes(invoiceMeta);
+    //   const composedNotes = structuredMeta;
+    //   const composedTerms = [termsAndConditions, invoiceMeta.bankDetails ? `Bank Details: ${invoiceMeta.bankDetails}` : ""]
+    //     .filter((part) => String(part || "").trim())
+    //     .join("\n\n");
+    //   const composedAdditional = [
+    //     additionalMessages,
+    //     invoiceMeta.incoterms ? `Incoterms: ${invoiceMeta.incoterms}` : "",
+    //   ]
+    //     .filter((part) => String(part || "").trim())
+    //     .join("\n\n");
+
+    //   await createInvoice({
+    //     inquiryId: selectedInquiry.id,
+    //     invoiceNumber: invoiceNumber.trim(),
+    //     items: editableItems.map((item) => ({
+    //       productId: item.productId,
+    //       name: item.name,
+    //       title: item.title,
+    //       brand: item.brand,
+    //       pattern: item.pattern,
+    //       size: item.size,
+    //       ply: item.ply,
+    //       quantity: item.quantity,
+    //       unitPrice: item.unitPrice,
+    //       image: item.image,
+    //       discount: 0,
+    //     })),
+    //     customer: {
+    //       ...customerDraft,
+    //       paymentMethod: customerDraft.paymentMethod || "bank",
+    //     },
+    //     paidAmount: Number(paidAmount || 0),
+    //     vatRate: Number(vatRate || 0),
+    //     discountRate: Number(discountRate || 0),
+    //     shippingCost: Number(shippingCost || 0),
+    //     notes: composedNotes,
+    //     termsAndConditions: composedTerms,
+    //     additionalMessages: composedAdditional,
+    //     currency: selectedInquiry.currency || "USD",
+    //   });
+    //   toast.success("Invoice created and sent to customer email");
+    //   router.push("/dashboard/invoices");
+    // } catch (error) {
+    //   toast.error(error.message || "Failed to create invoice");
+    // } finally {
+    //   setSaving(false);
+    // }
+        try {
       setSaving(true);
       const structuredMeta = serializeInvoiceMetaToNotes(invoiceMeta);
       const composedNotes = structuredMeta;
-      const composedTerms = [termsAndConditions, invoiceMeta.bankDetails ? `Bank Details: ${invoiceMeta.bankDetails}` : ""]
-        .filter((part) => String(part || "").trim())
-        .join("\n\n");
+      const composedTerms = String(termsAndConditions || "").trim();
       const composedAdditional = [
         additionalMessages,
         invoiceMeta.incoterms ? `Incoterms: ${invoiceMeta.incoterms}` : "",
@@ -724,6 +772,7 @@ export default function CreateInvoicePage() {
         shippingCost: Number(shippingCost || 0),
         notes: composedNotes,
         termsAndConditions: composedTerms,
+        bankDetails: String(invoiceMeta.bankDetails || "").trim(),
         additionalMessages: composedAdditional,
         currency: selectedInquiry.currency || "USD",
       });
